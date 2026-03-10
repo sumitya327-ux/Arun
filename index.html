@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline Number Analyzer</title>
+    <script src="https://unpkg.com/libphonenumber-js/bundle/libphonenumber-max.js"></script>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #2c3e50; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+            color: #333;
+        }
+        .container { 
+            background: #ecf0f1; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            width: 100%; 
+            max-width: 420px; 
+            text-align: center; 
+        }
+        h2 { color: #2980b9; margin-bottom: 5px; }
+        p.subtitle { font-size: 13px; color: #7f8c8d; margin-bottom: 20px; }
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            margin-bottom: 15px; 
+            border: 2px solid #bdc3c7; 
+            border-radius: 6px; 
+            box-sizing: border-box; 
+            font-size: 16px; 
+            outline: none;
+        }
+        input:focus { border-color: #3498db; }
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            background-color: #27ae60; 
+            border: none; 
+            color: white; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: bold;
+            transition: background 0.3s; 
+        }
+        button:hover { background-color: #2ecc71; }
+        #result { 
+            margin-top: 20px; 
+            text-align: left; 
+            padding: 15px; 
+            border-radius: 6px; 
+            background: #fff; 
+            display: none; 
+            border-left: 5px solid #27ae60;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .error { color: #e74c3c; margin-top: 15px; font-size: 14px; font-weight: bold; }
+        .data-row { margin-bottom: 8px; font-size: 15px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Offline Number Details</h2>
+    <p class="subtitle">(No API required. Pattern based analysis)</p>
+    
+    <input type="text" id="phoneNumber" placeholder="Enter Number (e.g. +919876543210)">
+    <button onclick="analyzeNumber()">Check Number</button>
+    
+    <div id="result"></div>
+    <p id="errorMessage" class="error"></p>
+</div>
+
+<script>
+    function analyzeNumber() {
+        const rawNumber = document.getElementById('phoneNumber').value.trim();
+        const resultDiv = document.getElementById('result');
+        const errorMsg = document.getElementById('errorMessage');
+        
+        // UI ko reset karein
+        resultDiv.style.display = 'none';
+        errorMsg.innerText = '';
+        
+        if (!rawNumber) {
+            errorMsg.innerText = "Bhai, pehle koi number toh daalo!";
+            return;
+        }
+
+        // Country code check (+ nahi hai toh error do)
+        if (rawNumber[0] !== '+') {
+            errorMsg.innerText = "Please number ke aage country code lagayein (Jaise: +91, +1, etc.)";
+            return;
+        }
+
+        try {
+            // libphonenumber library ka use karke number parse karein
+            const phoneNumber = libphonenumber.parsePhoneNumber(rawNumber);
+
+            if (phoneNumber && phoneNumber.isValid()) {
+                resultDiv.style.display = 'block';
+                
+                // Details nikalna
+                const country = phoneNumber.country; 
+                const isPossible = phoneNumber.isPossible() ? "Yes" : "No";
+                const formatInt = phoneNumber.formatInternational();
+                const formatNat = phoneNumber.formatNational();
+                const numType = phoneNumber.getType() || "UNKNOWN";
+
+                resultDiv.innerHTML = `
+                    <div class="data-row"><strong>Status:</strong> ✅ Valid Number</div>
+                    <div class="data-row"><strong>Country Code:</strong> ${country}</div>
+                    <div class="data-row"><strong>Type:</strong> ${numType} (Mobile/Landline etc.)</div>
+                    <div class="data-row"><strong>International Format:</strong> ${formatInt}</div>
+                    <div class="data-row"><strong>National Format:</strong> ${formatNat}</div>
+                `;
+            } else {
+                errorMsg.innerText = "❌ Yeh number invalid hai. Kripya check karein.";
+            }
+        } catch (error) {
+            errorMsg.innerText = "❌ Invalid format! Please sahi country code ke sath type karein.";
+        }
+    }
+</script>
+
+</body>
+</html>
+
